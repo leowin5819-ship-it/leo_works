@@ -1,0 +1,13 @@
+﻿[소스코드 전달 가이드 - 복붙용]
+
+방법 A) 폴더 그대로 압축 전달 (권장)
+1) C:\Users\leo\Desktop\work\smiletoon-codex 폴더 우클릭
+2) 보내기 -> 압축(zip) 폴더
+3) 생성된 zip을 개발자에게 전달
+
+방법 B) 명령어로 복사본 만들기
+PowerShell:
+Copy-Item -Path "C:\Users\leo\Desktop\work\smiletoon-codex" -Destination "C:\Users\leo\Desktop\work\smiletoon-codex-share" -Recurse -Force
+
+방법 C) git으로 전달
+- 브랜치 push 후 PR 링크 전달

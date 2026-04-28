@@ -1,0 +1,512 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>유통사 정산 관리자 페이지</title>
+  <style>
+:root {
+  --bg-app: #eff2f6;
+  --bg-panel: #ffffff;
+  --line: #e3e7ee;
+  --line-strong: #cfd7e6;
+  --text-strong: #1e2430;
+  --text-body: #3f4b5b;
+  --text-muted: #788395;
+  --primary: #2f66d2;
+  --primary-strong: #2451ac;
+  --menu-bg: #24272e;
+  --menu-hover: #2f3440;
+  --menu-active: #c6362e;
+  --brand-red: #d53833;
+  --success-bg: #ebf9f0;
+  --success-text: #1f8f56;
+  --warning-bg: #fff4e6;
+  --warning-text: #b76500;
+  --review-bg: #ecf4ff;
+  --review-text: #2a68d4;
+  --danger-bg: #fdeeee;
+  --danger-text: #c0372f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #f4f6fa 0%, #edf1f6 100%);
+  color: var(--text-body);
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--menu-bg);
+  color: #c9d2e3;
+  padding: 0 0 16px;
+  border-right: 1px solid #1c1f25;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--brand-red);
+  margin-bottom: 14px;
+}
+
+.brand strong {
+  color: #ffffff;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.brand span {
+  color: #ffe4e2;
+  font-size: 12px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.menu-title {
+  margin: 0 0 6px;
+  color: #97a1b5;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.menu-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #d4daea;
+  text-align: left;
+  border-radius: 7px;
+  padding: 10px 11px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.menu-item:hover {
+  background: var(--menu-hover);
+}
+
+.menu-item.active {
+  background: #3a2220;
+  border-color: #af322d;
+  color: #fff;
+  font-weight: 600;
+  position: relative;
+}
+
+.menu-item.active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--brand-red);
+}
+
+.content {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topbar {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand-red);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(20, 30, 50, 0.04);
+}
+
+.breadcrumbs {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.topbar h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.guide-text {
+  border: 1px solid #f2d0ce;
+  background: #fff6f5;
+  color: #6d3a37;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.primary-btn,
+.ghost-btn {
+  border-radius: 7px;
+  border: 1px solid transparent;
+  padding: 8px 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.primary-btn {
+  background: var(--primary);
+  color: #fff;
+}
+
+.primary-btn:hover {
+  background: var(--primary-strong);
+}
+
+.ghost-btn {
+  background: #fff;
+  border-color: var(--line-strong);
+  color: var(--text-body);
+}
+
+.small {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.filters {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr)) auto auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+input,
+select {
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  padding: 9px 10px;
+  background: #fff;
+  color: var(--text-body);
+  font-size: 13px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.stat-card p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.stat-card strong {
+  color: var(--text-strong);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.card-done {
+  background: #f6fcf8;
+  border-color: #cee9d8;
+}
+
+.card-scheduled {
+  background: #fffaf2;
+  border-color: #f2dfbd;
+}
+
+.table-card {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.table-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.table-head h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+}
+
+.table-head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 7px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+th {
+  background: #f8fafd;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.row-actions button:nth-child(1) {
+  background: #eff5ff;
+  color: #2458ba;
+  border-color: #c8d9fb;
+}
+
+.row-actions button:nth-child(2) {
+  background: #fff5e9;
+  color: #ab6400;
+  border-color: #f1d4ac;
+}
+
+.row-actions button:nth-child(3) {
+  background: #f4f6fa;
+  color: #526074;
+  border-color: #d6dee8;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.selected-row {
+  background: #eef4ff;
+}
+
+.formula-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-done {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.badge-scheduled {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.badge-review {
+  background: var(--review-bg);
+  color: var(--review-text);
+}
+
+.badge-hold {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+.modal {
+  width: min(560px, 100%);
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 18px;
+  box-shadow: 0 18px 40px rgba(18, 29, 49, 0.25);
+}
+
+.modal.large {
+  width: min(980px, 100%);
+}
+
+.modal h3 {
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-size: 18px;
+}
+
+.modal p {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.edit-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.inline-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.error-text {
+  color: var(--danger-text);
+  font-size: 11px;
+}
+
+.ok-text {
+  color: var(--success-text);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .content {
+    padding: 14px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .edit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+<div class="admin-shell"><aside class="sidebar"><div class="brand"><strong>Smiletoon</strong><span>유통사 정산 관리자 페이지</span></div><nav class="menu"><p class="menu-title">정산 관리</p><button type="button" class="menu-item active">유통사 정산 관리</button><button type="button" class="menu-item">유통사 관리</button></nav></aside><main class="content"><header class="topbar"><div><p class="breadcrumbs">관리자 &gt; 정산 관리 &gt; 유통사 정산 관리</p><h1>유통사 정산 관리자 페이지</h1></div><div class="topbar-actions"><button type="button" class="primary-btn">유통사 등록</button><button type="button" class="ghost-btn">엑셀 다운로드</button></div></header><section class="guide-text">기본 날짜 검색 구간은 해당 연도 기준값으로 설정되어 있습니다.</section><section class="filters"><label>시작월<input type="month" value="2026-01"/></label><label>종료월<input type="month" value="2026-12"/></label><label>상태<select><option value="전체" selected="">전체</option><option value="지급예정">지급예정</option><option value="지급완료">지급완료</option><option value="검수중">검수중</option><option value="보류">보류</option></select></label><label>유통사명<input type="text" placeholder="유통사명 검색" value=""/></label><button type="button" class="ghost-btn">초기화</button><button type="button" class="primary-btn">검색</button></section><section class="stats-grid"><article class="stat-card card-done"><p>해당 기간에 유통사별 정산 지급 완료 금액 합계</p><strong>₩22,000,000</strong></article><article class="stat-card card-scheduled"><p>해당 기간에 유통사별 정산 지급 예정 금액 합계</p><strong>₩26,500,000</strong></article><article class="stat-card"><p>해당 기간에 유통사별 정산 지급 예정 + 완료 금액 합계</p><strong>₩48,500,000</strong></article></section><section class="table-card"><div class="table-head"><h2>[유통사별 통계]</h2><p>보기 클릭시 해당 유통사 월별 상세 통계가 노출됩니다.</p></div><div class="table-wrap"><table><thead><tr><th>유통사명</th><th>정산타입</th><th>정산비율</th><th>지급완료 합계</th><th>지급예정 합계</th><th>작업</th></tr></thead><tbody><tr><td>Toomics</td><td>RS</td><td>20<!-- -->%</td><td>₩22,000,000</td><td>₩11,500,000</td><td><div class="row-actions"><button type="button" class="ghost-btn small">보기</button><button type="button" class="ghost-btn small">수정</button><button type="button" class="ghost-btn small">개별 내역</button></div></td></tr><tr><td>Manta</td><td>RS+MG</td><td>18<!-- -->%</td><td>₩0</td><td>₩15,000,000</td><td><div class="row-actions"><button type="button" class="ghost-btn small">보기</button><button type="button" class="ghost-btn small">수정</button><button type="button" class="ghost-btn small">개별 내역</button></div></td></tr><tr><td>Lezhin</td><td>MG</td><td>0<!-- -->%</td><td>₩0</td><td>₩0</td><td><div class="row-actions"><button type="button" class="ghost-btn small">보기</button><button type="button" class="ghost-btn small">수정</button><button type="button" class="ghost-btn small">개별 내역</button></div></td></tr></tbody><tfoot><tr><th>합계</th><th>-</th><th>-</th><th>₩22,000,000</th><th>₩26,500,000</th><th>-</th></tr></tfoot></table></div></section><section class="table-card"><div class="table-head"><h2>[유통사 개별 상세 통계] <!-- -->- Toomics</h2><p>[유통사별 통계] 이전 페이지에서 검색된 기본 날짜 구간을 그대로 검색해 옵니다.</p></div><div class="split-grid"><div class="table-wrap"><table><thead><tr><th>월별 정산 기간</th><th>유통사 총 정산금액</th><th>지급예정 금액</th><th>상태</th><th>관리</th></tr></thead><tbody><tr class="selected-row"><td>2026-04</td><td>₩0</td><td>₩9,800,000</td><td><span class="badge badge-review">검수중</span></td><td><span class="muted">-</span></td></tr><tr class=""><td>2026-03</td><td>₩0</td><td>₩11,500,000</td><td><span class="badge badge-scheduled">지급예정</span></td><td><button type="button" class="primary-btn small">지급완료 처리</button></td></tr><tr class=""><td>2026-02</td><td>₩12,000,000</td><td>₩0</td><td><span class="badge badge-done">지급완료</span></td><td><span class="muted">-</span></td></tr><tr class=""><td>2026-01</td><td>₩10,000,000</td><td>₩0</td><td><span class="badge badge-done">지급완료</span></td><td><span class="muted">-</span></td></tr></tbody><tfoot><tr><th>합계</th><th>₩22,000,000</th><th>₩21,300,000</th><th>-</th><th>-</th></tr></tfoot></table></div><div><div class="table-wrap detail-table-wrap"><table><thead><tr><th>작품명</th><th>정산타입</th><th>기여도</th><th>정산금액</th></tr></thead><tbody><tr><td>별빛연대기</td><td>RS 20%</td><td>30<!-- -->%</td><td>₩2,940,000</td></tr><tr><td>심야도서관</td><td>RS 20%</td><td>25<!-- -->%</td><td>₩2,450,000</td></tr><tr><td>유리정원</td><td>RS 20%</td><td>20<!-- -->%</td><td>₩1,960,000</td></tr><tr><td>네온러브</td><td>RS 20%</td><td>15<!-- -->%</td><td>₩1,470,000</td></tr><tr><td>블랙아웃</td><td>RS 20%</td><td>10<!-- -->%</td><td>₩980,000</td></tr></tbody><tfoot><tr><th>합계</th><th>-</th><th>100<!-- -->%</th><th>₩9,800,000</th></tr></tfoot></table></div><div class="detail-pager"><span>총 <!-- -->5<!-- -->개 작품 / <!-- -->1<!-- --> / <!-- -->1<!-- --> 페이지</span><div class="row-actions"><button type="button" class="ghost-btn small" disabled="">이전</button><button type="button" class="ghost-btn small" disabled="">다음</button></div></div><p class="formula-note">작품별 기여도에 따른 정산 금액이며, 기여도 합계는 100%가 되어야 합니다. (현재 <!-- -->100<!-- -->%)</p></div></div></section></main></div>
+</body>
+</html>
