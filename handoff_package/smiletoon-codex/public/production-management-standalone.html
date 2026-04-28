@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>작품제작 관리자 페이지 (시안)</title>
+  <style>
+:root {
+  --bg-app: #eff2f6;
+  --bg-panel: #ffffff;
+  --line: #e3e7ee;
+  --line-strong: #cfd7e6;
+  --text-strong: #1e2430;
+  --text-body: #3f4b5b;
+  --text-muted: #788395;
+  --primary: #2f66d2;
+  --primary-strong: #2451ac;
+  --menu-bg: #24272e;
+  --menu-hover: #2f3440;
+  --menu-active: #c6362e;
+  --brand-red: #d53833;
+  --success-bg: #ebf9f0;
+  --success-text: #1f8f56;
+  --warning-bg: #fff4e6;
+  --warning-text: #b76500;
+  --review-bg: #ecf4ff;
+  --review-text: #2a68d4;
+  --danger-bg: #fdeeee;
+  --danger-text: #c0372f;
+  --new-bg: #f4ecff;
+  --new-text: #6d3ac0;
+  --new-border: #d9c5fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #f4f6fa 0%, #edf1f6 100%);
+  color: var(--text-body);
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button, input, select { font: inherit; }
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--menu-bg);
+  color: #c9d2e3;
+  padding: 0 0 16px;
+  border-right: 1px solid #1c1f25;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--brand-red);
+  margin-bottom: 14px;
+}
+.brand strong { color: #fff; font-size: 17px; letter-spacing: -0.01em; }
+.brand span { color: #ffe4e2; font-size: 12px; }
+
+.menu { display: flex; flex-direction: column; gap: 6px; padding: 0 10px; }
+.menu-title { margin: 6px 4px; color: #97a1b5; font-size: 11px; letter-spacing: 0.08em; }
+
+.menu-item {
+  width: 100%; border: 1px solid transparent; background: transparent;
+  color: #d4daea; text-align: left; border-radius: 7px;
+  padding: 10px 11px; cursor: pointer; font-size: 13px;
+}
+.menu-item:hover { background: var(--menu-hover); }
+.menu-item.active {
+  background: #3a2220; border-color: #af322d; color: #fff;
+  font-weight: 600; position: relative;
+}
+.menu-item.active::before {
+  content: ""; position: absolute; left: -10px; top: -1px; bottom: -1px;
+  width: 3px; border-radius: 3px; background: var(--brand-red);
+}
+
+.content { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+.topbar {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand-red);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 4px 12px rgba(20, 30, 50, 0.04);
+}
+.breadcrumbs { margin: 0 0 4px; font-size: 12px; color: var(--text-muted); }
+.topbar h1 { margin: 0; color: var(--text-strong); font-size: 20px; letter-spacing: -0.01em; }
+.topbar-actions { display: flex; gap: 8px; }
+
+.primary-btn, .ghost-btn, .danger-btn, .new-btn {
+  border-radius: 7px; border: 1px solid transparent;
+  padding: 8px 11px; font-weight: 600; cursor: pointer;
+  font-size: 13px; line-height: 1.2;
+}
+.primary-btn { background: var(--primary); color: #fff; }
+.primary-btn:hover { background: var(--primary-strong); }
+.ghost-btn { background: #fff; border-color: var(--line-strong); color: var(--text-body); }
+.danger-btn { background: var(--danger-bg); color: var(--danger-text); border-color: #f0c6c2; }
+.new-btn { background: var(--new-bg); color: var(--new-text); border-color: var(--new-border); }
+.small { padding: 4px 9px; font-size: 12px; }
+
+.episode-info {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.episode-info label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-muted); }
+.episode-info select, .episode-info input {
+  border: 1px solid var(--line-strong); border-radius: 7px;
+  padding: 9px 10px; background: #fff; color: var(--text-body); font-size: 13px;
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 999px;
+  background: var(--review-bg); color: var(--review-text);
+  font-size: 12px; font-weight: 600; border: 1px solid #c8dcfb;
+}
+.status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--review-text); }
+
+.section-card {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  padding: 14px;
+}
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 12px; gap: 10px;
+}
+.section-head h2 { margin: 0; color: var(--text-strong); font-size: 16px; }
+.section-head .meta { font-size: 12px; color: var(--text-muted); }
+
+.cut-list { display: flex; flex-direction: column; gap: 0; }
+
+.cut-row {
+  display: grid;
+  grid-template-columns: 56px 130px 1fr auto;
+  gap: 12px;
+  align-items: stretch;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfdff;
+  position: relative;
+}
+.cut-row + .cut-row { margin-top: 0; }
+
+.cut-num {
+  display: flex; align-items: center; justify-content: center;
+  background: #f0f3f8; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--text-strong);
+  font-weight: 700; font-size: 16px;
+}
+
+.cut-thumb {
+  width: 130px; height: 110px; border-radius: 8px;
+  border: 1px dashed var(--line-strong); background: #f6f8fc;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 12px;
+  background-size: cover; background-position: center;
+}
+.cut-thumb.has-image {
+  border-style: solid;
+  border-color: #d3deef;
+  color: transparent;
+}
+.cut-thumb.t1 { background-image: linear-gradient(135deg, #e8d8ff, #c8b6ff); }
+.cut-thumb.t2 { background-image: linear-gradient(135deg, #ffe2c5, #ffb892); }
+.cut-thumb.t3 { background-image: linear-gradient(135deg, #cfeefb, #87cdf3); }
+.cut-thumb.t4 { background-image: linear-gradient(135deg, #d8f5d3, #9bd991); }
+
+.cut-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cut-body .cut-title { margin: 0; color: var(--text-strong); font-weight: 600; font-size: 14px; }
+.cut-body .cut-prompt {
+  margin: 0; font-size: 12px; color: var(--text-body);
+  background: #f6f8fc; border: 1px solid var(--line);
+  border-radius: 7px; padding: 8px 10px; line-height: 1.5;
+}
+.cut-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); }
+.cut-meta span { background: #eef2f8; border-radius: 4px; padding: 2px 7px; }
+
+.cut-actions {
+  display: flex; flex-direction: column; gap: 6px;
+  justify-content: center; align-items: stretch; min-width: 220px;
+}
+.cut-actions .row { display: flex; gap: 6px; }
+
+/* "사이에 컷 추가" 인서트 */
+.cut-insert {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 6px 0;
+  position: relative;
+}
+.cut-insert::before, .cut-insert::after {
+  content: ""; flex: 1; height: 1px; background: transparent;
+  border-top: 1px dashed #d3dceb;
+}
+.cut-insert button {
+  border: 1px dashed #b9c6df; background: #fff;
+  color: var(--primary); font-size: 12px; font-weight: 600;
+  border-radius: 999px; padding: 4px 12px; cursor: pointer;
+}
+.cut-insert button:hover { background: #eef4ff; }
+
+.legend {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff7e6; color: #8a5a00; border: 1px solid #f1d99a;
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+}
+
+/* 우측 하단 토스트 메뉴 영역 */
+.toast-zone {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 50;
+}
+
+.cut-control-bar {
+  display: flex; gap: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 22px rgba(20, 30, 50, 0.12);
+  border-radius: 10px;
+  padding: 8px;
+  backdrop-filter: blur(4px);
+}
+.cut-control-bar .label {
+  display: flex; align-items: center; padding: 0 6px;
+  font-size: 11px; color: var(--text-muted); font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.toast-menu {
+  width: 220px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(20, 30, 50, 0.16);
+  overflow: hidden;
+}
+.toast-menu .toast-head {
+  background: var(--menu-bg); color: #fff;
+  font-size: 12px; font-weight: 600;
+  padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+}
+.toast-menu .toast-head span.dot { width: 6px; height: 6px; border-radius: 50%; background: #6ad29a; }
+.toast-menu ul { list-style: none; margin: 0; padding: 6px 0; }
+.toast-menu li button {
+  width: 100%; text-align: left; background: transparent; border: 0;
+  padding: 9px 14px; font-size: 13px; color: var(--text-body); cursor: pointer;
+}
+.toast-menu li button:hover { background: #f4f6fa; color: var(--text-strong); }
+.toast-menu li.divider { border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* "신규" 강조 뱃지 (기획용) */
+.new-tag {
+  display: inline-block; margin-left: 6px;
+  background: var(--new-bg); color: var(--new-text);
+  border: 1px solid var(--new-border);
+  font-size: 10px; font-weight: 700;
+  border-radius: 999px; padding: 1px 6px;
+  letter-spacing: 0.04em;
+}
+
+.callout {
+  border: 1px solid #f2d0ce; background: #fff6f5; color: #6d3a37;
+  border-radius: 8px; padding: 10px 12px; font-size: 12px;
+}
+
+footer {
+  color: var(--text-muted); font-size: 11px; text-align: right;
+  padding: 4px 4px 18px;
+}
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>SMILETOON STUDIO</strong>
+        <span>제작 관리 시스템</span>
+      </div>
+      <nav class="menu">
+        <p class="menu-title">제작</p>
+        <button class="menu-item active">작품 제작 관리</button>
+        <button class="menu-item">에피소드 관리</button>
+        <button class="menu-item">캐릭터 / 배경 라이브러리</button>
+        <button class="menu-item">스타일 프리셋</button>
+        <p class="menu-title">정산</p>
+        <button class="menu-item">유통사 정산 관리</button>
+        <button class="menu-item">외부사 정산 관리</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <p class="breadcrumbs">관리자 &gt; 제작 관리 &gt; 작품 제작 관리</p>
+          <h1>작품 제작 관리 — 컷 편집</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-btn">미리보기</button>
+          <button class="ghost-btn">임시 저장</button>
+          <button class="primary-btn">에피소드 발행</button>
+        </div>
+      </div>
+
+      <div class="callout">
+        ※ 본 페이지는 기획 시안용 미리보기 화면입니다. 우측 하단 <b>토스트 메뉴 영역</b> 위쪽에 <b>「컷 추가 / 컷 삭제」</b> 버튼이 추가되었고,
+        각 컷 행의 <b>「컷 이미지 생성」</b> 버튼 우측에 <b>「컷 수정하기」</b> 버튼이 추가되었습니다. (보라색 강조 = 신규 기능)
+      </div>
+
+      <section class="episode-info">
+        <label>작품
+          <select>
+            <option>웹툰: 별이 떨어진 밤</option>
+            <option>웹툰: 만타작품 03</option>
+          </select>
+        </label>
+        <label>에피소드
+          <select>
+            <option>EP.12 - 사라진 단서</option>
+            <option>EP.13 - 새로운 만남</option>
+          </select>
+        </label>
+        <label>총 컷 수
+          <input type="text" value="24" readonly />
+        </label>
+        <label>최근 저장
+          <input type="text" value="2026-04-28 14:02" readonly />
+        </label>
+        <span class="status-pill">제작 중</span>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <h2>컷 리스트</h2>
+          <div class="meta">스크롤로 컷 순서 확인 · 컷 사이의 <b>+ 컷 추가</b> 버튼으로 사이 삽입 가능</div>
+        </div>
+
+        <div class="cut-list">
+          <!-- Cut 1 -->
+          <div class="cut-row">
+            <div class="cut-num">01</div>
+            <div class="cut-thumb has-image t1"></div>
+            <div class="cut-body">
+              <p class="cut-title">컷 #01 — 새벽의 골목</p>
+              <p class="cut-prompt">차가운 새벽 안개가 깔린 좁은 골목. 가로등 아래 주인공의 실루엣. 톤: 푸른 보라, 분위기: 적막.</p>
+              <div class="cut-meta"><span>1024×1536</span><span>스타일: 인물 클로즈업</span><span>버전 v3</span></div>
+            </div>
+            <div class="cut-actions">
+              <div class="row">
+                <button class="primary-btn">컷 이미지 생성</button>
+                <button class="new-btn">컷 수정하기<span class="new-tag">NEW</span></button>
+              </div>
+              <div class="row">
+                <button class="ghost-btn small">미리보기</button>
+                <button class="ghost-btn small">버전 기록</button>
+                <button class="ghost-btn small">다운로드</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cut-insert">
+            <button type="button">＋ 사이에 컷 추가</button>
+          </div>
+
+          <!-- Cut 2 -->
+          <div class="cut-row">
+            <div class="cut-num">02</div>
+            <div class="cut-thumb has-image t2"></div>
+            <div class="cut-body">
+              <p class="cut-title">컷 #02 — 흔들리는 시선</p>
+              <p class="cut-prompt">주인공이 골목 끝의 그림자를 바라보는 장면. 시선 강조, 주황빛 가로등 색감.</p>
+              <div class="cut-meta"><span>1024×1024</span><span>스타일: 미디엄 샷</span><span>버전 v2</span></div>
+            </div>
+            <div class="cut-actions">
+              <div class="row">
+                <button class="primary-btn">컷 이미지 생성</button>
+                <button class="new-btn">컷 수정하기<span class="new-tag">NEW</span></button>
+              </div>
+              <div class="row">
+                <button class="ghost-btn small">미리보기</button>
+                <button class="ghost-btn small">버전 기록</button>
+                <button class="ghost-btn small">다운로드</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cut-insert">
+            <button type="button">＋ 사이에 컷 추가</button>
+          </div>
+
+          <!-- Cut 3 -->
+          <div class="cut-row">
+            <div class="cut-num">03</div>
+            <div class="cut-thumb has-image t3"></div>
+            <div class="cut-body">
+              <p class="cut-title">컷 #03 — 먼 발자국 소리</p>
+              <p class="cut-prompt">발자국 클로즈업. 물웅덩이에 비친 형체. 사운드 이펙트 영역 표시.</p>
+              <div class="cut-meta"><span>1536×1024</span><span>스타일: 클로즈업</span><span>버전 v1</span></div>
+            </div>
+            <div class="cut-actions">
+              <div class="row">
+                <button class="primary-btn">컷 이미지 생성</button>
+                <button class="new-btn">컷 수정하기<span class="new-tag">NEW</span></button>
+              </div>
+              <div class="row">
+                <button class="ghost-btn small">미리보기</button>
+                <button class="ghost-btn small">버전 기록</button>
+                <button class="ghost-btn small">다운로드</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cut-insert">
+            <button type="button">＋ 사이에 컷 추가</button>
+          </div>
+
+          <!-- Cut 4 -->
+          <div class="cut-row">
+            <div class="cut-num">04</div>
+            <div class="cut-thumb">이미지 미생성</div>
+            <div class="cut-body">
+              <p class="cut-title">컷 #04 — 마주친 두 사람</p>
+              <p class="cut-prompt">골목 모퉁이에서 마주친 두 인물. 거리감 있는 투 샷, 표정은 의심.</p>
+              <div class="cut-meta"><span>예정 1024×1536</span><span>스타일: 투 샷</span><span>임시 저장</span></div>
+            </div>
+            <div class="cut-actions">
+              <div class="row">
+                <button class="primary-btn">컷 이미지 생성</button>
+                <button class="new-btn">컷 수정하기<span class="new-tag">NEW</span></button>
+              </div>
+              <div class="row">
+                <button class="ghost-btn small">미리보기</button>
+                <button class="ghost-btn small">버전 기록</button>
+                <button class="ghost-btn small">다운로드</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cut-insert">
+            <button type="button">＋ 사이에 컷 추가</button>
+          </div>
+
+          <!-- Cut 5 -->
+          <div class="cut-row">
+            <div class="cut-num">05</div>
+            <div class="cut-thumb has-image t4"></div>
+            <div class="cut-body">
+              <p class="cut-title">컷 #05 — 손에 쥔 단서</p>
+              <p class="cut-prompt">주인공의 손에 쥐어진 작은 펜던트. 강한 톤 다운 + 스포트라이트.</p>
+              <div class="cut-meta"><span>1024×1024</span><span>스타일: 오브제 클로즈업</span><span>버전 v4</span></div>
+            </div>
+            <div class="cut-actions">
+              <div class="row">
+                <button class="primary-btn">컷 이미지 생성</button>
+                <button class="new-btn">컷 수정하기<span class="new-tag">NEW</span></button>
+              </div>
+              <div class="row">
+                <button class="ghost-btn small">미리보기</button>
+                <button class="ghost-btn small">버전 기록</button>
+                <button class="ghost-btn small">다운로드</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>시안 v0.1 — 작품제작 관리자 / 컷 관리 버튼 추가 기획안 미리보기</footer>
+    </main>
+  </div>
+
+  <!-- 우측 하단 토스트 메뉴 영역 (위쪽에 컷 추가 / 컷 삭제 컨트롤 바) -->
+  <div class="toast-zone">
+    <div class="cut-control-bar" title="토스트 메뉴 위쪽에 위치한 컷 추가 / 컷 삭제 컨트롤">
+      <span class="label">컷 관리</span>
+      <button class="new-btn">＋ 컷 추가<span class="new-tag">NEW</span></button>
+      <button class="danger-btn">－ 컷 삭제<span class="new-tag">NEW</span></button>
+    </div>
+    <div class="toast-menu">
+      <div class="toast-head">
+        <span>빠른 메뉴</span>
+        <span class="dot" title="자동 저장 활성"></span>
+      </div>
+      <ul>
+        <li><button>전체 컷 일괄 생성</button></li>
+        <li><button>스타일 프리셋 적용</button></li>
+        <li><button>버전 일괄 내보내기</button></li>
+        <li class="divider"></li>
+        <li><button>도움말 / 단축키</button></li>
+        <li><button>피드백 보내기</button></li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
